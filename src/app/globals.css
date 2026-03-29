@@ -1,12 +1,7 @@
-/* =============================================================================
-   Design Tokens — crud-app
-   Based on Radix Colors + Inter font
-   ============================================================================= */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-/* --- Brand / Accent (Indigo) --- */
 :root {
+  /* Indigo brand */
   --color-indigo-1: #eef2ff;
   --color-indigo-2: #e0e7ff;
   --color-indigo-3: #c7d2fe;
@@ -18,74 +13,74 @@
   --color-indigo-9: #3730a3;
   --color-indigo-10: #312e81;
 
-  --color-bg: #ffffff;
-  --color-bg-subtle: #f8fafc;
-  --color-bg-muted: #f1f5f9;
+  /* Semantic */
+  --color-bg: #f8f9fc;
+  --color-bg-subtle: #f1f3f8;
   --color-surface: #ffffff;
   --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
   --color-text: #0f172a;
   --color-text-muted: #64748b;
-  --color-text-subtle: #94a3b8;
   --color-danger: #ef4444;
   --color-danger-hover: #dc2626;
-  --color-success: #22c55e;
 
-  --font-family: 'Inter', system-ui, sans-serif;
-  --font-size-xs: 0.75rem;    /* 12px */
-  --font-size-sm: 0.875rem;   /* 14px */
-  --font-size-base: 1rem;     /* 16px */
-  --font-size-lg: 1.125rem;   /* 18px */
-  --font-size-xl: 1.25rem;    /* 20px */
-  --font-size-2xl: 1.5rem;    /* 24px */
+  /* Typography */
+  --font-family: "Inter", system-ui, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
 
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius */
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 12px;
 
+  /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0a0a0f;
-    --color-bg-subtle: #0f1117;
-    --color-bg-muted: #1a1d27;
-    --color-surface: #161922;
-    --color-border: #2a2f3e;
-    --color-border-strong: #3a4055;
-    --color-text: #f1f5f9;
-    --color-text-muted: #94a3b8;
-    --color-text-subtle: #64748b;
-  }
+[data-theme="dark"] {
+  --color-bg: #0c0e14;
+  --color-bg-subtle: #12141c;
+  --color-surface: #1a1d27;
+  --color-border: #2a2d3a;
+  --color-text: #f1f5f9;
+  --color-text-muted: #94a3b8;
 }
 
-/* --- Reset & Base --- */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 html {
-  height: 100%;
-  font-size: 16px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color-scheme: light dark;
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: var(--font-size-sm);
+  min-height: 100vh;
   line-height: 1.5;
 }
 
@@ -99,27 +94,43 @@ a:hover {
 }
 
 button {
-  font-family: inherit;
+  font-family: var(--font-family);
   cursor: pointer;
 }
 
-input, textarea, select {
-  font-family: inherit;
-  font-size: inherit;
+input,
+textarea,
+select {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
 }
 
-/* --- Scrollbar --- */
+::selection {
+  background: var(--color-indigo-3);
+  color: var(--color-indigo-10);
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-5);
+  outline-offset: 2px;
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg-subtle);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
+  background: var(--color-border);
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-subtle);
+  background: var(--color-text-muted);
 }
