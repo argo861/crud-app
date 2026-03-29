@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import type { Contact, ContactInput } from "@/lib/types";
 import { ToastProvider, useToast } from "@/components/ui/Toast";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AddContactForm } from "@/components/AddContactForm";
 import { ContactTable } from "@/components/ContactTable";
 import styles from "./page.module.css";
@@ -113,6 +114,7 @@ function ContactApp() {
             </div>
           </div>
           <div className={styles.headerRight}>
+            <ThemeToggle />
             <span className={styles.badge}>{contacts.length} total</span>
           </div>
         </div>

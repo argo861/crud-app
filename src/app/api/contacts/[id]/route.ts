@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getContact, updateContact, deleteContact } from "@/lib/db/contacts";
+import { initDb } from "@/lib/db/schema";
 import { z } from "zod";
 
 const ContactUpdateSchema = z.object({
@@ -16,7 +17,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const contact = getContact(id);
+  const contact = await getContact(id);
   if (!contact) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -39,7 +40,8 @@ export async function PUT(
       );
     }
 
-    const updated = updateContact(id, parsed.data);
+    await initDb();
+    const updated = await updateContact(id, parsed.data);
     if (!updated) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
@@ -57,7 +59,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const deleted = deleteContact(id);
+    await initDb();
+    const deleted = await deleteContact(id);
     if (!deleted) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }

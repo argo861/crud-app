@@ -1,4 +1,4 @@
-import { getDb } from "./schema";
+import { getDb, initDb } from "./schema";
 import type { Contact, ContactInput, ContactUpdate } from "../types";
 import { randomUUID } from "crypto";
 
@@ -11,8 +11,8 @@ function rowToContact(row: Record<string, unknown>): Contact {
     phone: (row.phone as string) ?? "",
     tags: JSON.parse((row.tags as string) ?? "[]"),
     notes: (row.notes as string) ?? "",
-    createdAt: row.createdAt as string,
-    updatedAt: row.updatedAt as string,
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
   };
 }
 
@@ -26,12 +26,13 @@ export interface ListContactsResult {
   total: number;
 }
 
-export function listContacts(options: ListContactsOptions = {}): ListContactsResult {
+export async function listContacts(options: ListContactsOptions = {}): Promise<ListContactsResult> {
   const db = getDb();
+  await initDb();
   const { search = "", tags = [] } = options;
 
   let whereClause = "1=1";
-  const params: unknown[] = [];
+  const params: (string | number)[] = [];
 
   if (search) {
     whereClause += ` AND (name LIKE ? OR email LIKE ? OR company LIKE ?)`;
@@ -40,36 +41,40 @@ export function listContacts(options: ListContactsOptions = {}): ListContactsRes
   }
 
   if (tags.length > 0) {
-    const tagConditions = tags.map(() => `tags LIKE ?`).join(" AND ");
-    whereClause += ` AND (${tagConditions})`;
-    tags.forEach((tag) => params.push(`%"${tag}"%`));
+    for (const tag of tags) {
+      whereClause += ` AND tags LIKE ?`;
+      params.push(`%"${tag}"%`);
+    }
   }
 
-  const countRow = db
-    .prepare(`SELECT COUNT(*) as count FROM contacts WHERE ${whereClause}`)
-    .get(...params) as { count: number };
+  const countResult = await db.execute(
+    `SELECT COUNT(*) as count FROM contacts WHERE ${whereClause}`,
+    params
+  );
+  const total = Number(countResult.rows[0]?.count ?? 0);
 
-  const rows = db
-    .prepare(`SELECT * FROM contacts WHERE ${whereClause} ORDER BY createdAt DESC`)
-    .all(...params) as Record<string, unknown>[];
+  const rows = await db.execute(
+    `SELECT * FROM contacts WHERE ${whereClause} ORDER BY created_at DESC LIMIT 200`,
+    params
+  );
 
   return {
-    data: rows.map(rowToContact),
-    total: countRow.count,
+    data: rows.rows.map((row) => rowToContact(row as Record<string, unknown>)),
+    total,
   };
 }
 
-export function getContact(id: string): Contact | null {
+export async function getContact(id: string): Promise<Contact | null> {
   const db = getDb();
-  const row = db.prepare("SELECT * FROM contacts WHERE id = ?").get(id) as
-    | Record<string, unknown>
-    | undefined;
-  if (!row) return null;
-  return rowToContact(row);
+  await initDb();
+  const result = await db.execute("SELECT * FROM contacts WHERE id = ?", [id]);
+  if (!result.rows[0]) return null;
+  return rowToContact(result.rows[0] as Record<string, unknown>);
 }
 
-export function createContact(input: ContactInput): Contact {
+export async function createContact(input: ContactInput): Promise<Contact> {
   const db = getDb();
+  await initDb();
   const now = new Date().toISOString();
   const id = randomUUID();
 
@@ -85,27 +90,29 @@ export function createContact(input: ContactInput): Contact {
     updatedAt: now,
   };
 
-  db.prepare(
-    `INSERT INTO contacts (id, name, email, company, phone, tags, notes, createdAt, updatedAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    contact.id,
-    contact.name,
-    contact.email,
-    contact.company,
-    contact.phone,
-    JSON.stringify(contact.tags),
-    contact.notes,
-    contact.createdAt,
-    contact.updatedAt
+  await db.execute(
+    `INSERT INTO contacts (id, name, email, company, phone, tags, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      contact.id,
+      contact.name,
+      contact.email,
+      contact.company,
+      contact.phone,
+      JSON.stringify(contact.tags),
+      contact.notes,
+      contact.createdAt,
+      contact.updatedAt,
+    ]
   );
 
   return contact;
 }
 
-export function updateContact(id: string, update: ContactUpdate): Contact | null {
+export async function updateContact(id: string, update: ContactUpdate): Promise<Contact | null> {
   const db = getDb();
-  const existing = getContact(id);
+  await initDb();
+  const existing = await getContact(id);
   if (!existing) return null;
 
   const updated: Contact = {
@@ -115,35 +122,38 @@ export function updateContact(id: string, update: ContactUpdate): Contact | null
     updatedAt: new Date().toISOString(),
   };
 
-  db.prepare(
-    `UPDATE contacts SET name=?, email=?, company=?, phone=?, tags=?, notes=?, updatedAt=? WHERE id=?`
-  ).run(
-    updated.name,
-    updated.email,
-    updated.company,
-    updated.phone,
-    JSON.stringify(updated.tags),
-    updated.notes,
-    updated.updatedAt,
-    id
+  await db.execute(
+    `UPDATE contacts SET name=?, email=?, company=?, phone=?, tags=?, notes=?, updated_at=? WHERE id=?`,
+    [
+      updated.name,
+      updated.email,
+      updated.company,
+      updated.phone,
+      JSON.stringify(updated.tags),
+      updated.notes,
+      updated.updatedAt,
+      id,
+    ]
   );
 
   return updated;
 }
 
-export function deleteContact(id: string): boolean {
+export async function deleteContact(id: string): Promise<boolean> {
   const db = getDb();
-  const result = db.prepare("DELETE FROM contacts WHERE id = ?").run(id);
-  return result.changes > 0;
+  await initDb();
+  const result = await db.execute("DELETE FROM contacts WHERE id = ?", [id]);
+  return result.rowsAffected > 0;
 }
 
-export function getAllTags(): string[] {
+export async function getAllTags(): Promise<string[]> {
   const db = getDb();
-  const rows = db.prepare("SELECT tags FROM contacts").all() as { tags: string }[];
+  await initDb();
+  const rows = await db.execute("SELECT tags FROM contacts");
   const tagSet = new Set<string>();
-  rows.forEach((row) => {
-    const tags: string[] = JSON.parse(row.tags ?? "[]");
-    tags.forEach((t) => tagSet.add(t));
-  });
+  for (const row of rows.rows) {
+    const tags: string[] = JSON.parse((row.tags as string) ?? "[]");
+    for (const t of tags) tagSet.add(t);
+  }
   return Array.from(tagSet).sort();
 }

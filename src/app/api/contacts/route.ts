@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listContacts, createContact, getAllTags } from "@/lib/db/contacts";
+import { initDb } from "@/lib/db/schema";
 import type { ContactInput } from "@/lib/types";
 import { z } from "zod";
 
@@ -19,8 +20,9 @@ export async function GET(request: NextRequest) {
     const tagsParam = searchParams.get("tags");
     const tags = tagsParam ? tagsParam.split(",").filter(Boolean) : [];
 
-    const result = listContacts({ search, tags });
-    const allTags = getAllTags();
+    await initDb();
+    const result = await listContacts({ search, tags });
+    const allTags = await getAllTags();
 
     return NextResponse.json({ data: result.data, total: result.total, tags: allTags });
   } catch (err) {
@@ -41,7 +43,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const contact = createContact(parsed.data as ContactInput);
+    await initDb();
+    const contact = await createContact(parsed.data as ContactInput);
     return NextResponse.json({ data: contact }, { status: 201 });
   } catch (err) {
     console.error("POST /api/contacts error:", err);

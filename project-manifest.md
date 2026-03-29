@@ -10,7 +10,7 @@
 - **Subdomain:** `crud-app.charleskrook.com`
 - **Repo:** `https://github.com/ckrook/crud-app`
 - **Created:** 2026-03-29
-- **Status:** 🟡 Building (feature implemented, pending deploy)
+- **Status:** 🟡 Building
 
 ---
 
@@ -114,7 +114,14 @@ Charles needs a fast, no-bloat contact manager for his solopreneur work. Existin
 - **Implemented:** ✅ (commit `90149d4` on `feature/contact-crm`)
 - **Tested:** ❌
 - **Deployed:** ❌
-- **PR:** https://github.com/argo861/crud-app/pull/1
+- **PR:** https://github.com/ckrook/crud-app/pull/1
+
+### Feature 2: Pipeline Smoke Test
+
+- **Linear issue:** OPE-5
+- **Status:** 📋 Planned
+- **Description:** Verify the CI/CD pipeline end-to-end — build, test, and preview deploy succeed on a feature branch push. Used as a baseline sanity check for future changes.
+- **Scope:** GitHub Actions workflow run, Vercel preview deploy URL generation, no app-level tests required at this stage.
 
 ---
 
@@ -133,9 +140,10 @@ Charles needs a fast, no-bloat contact manager for his solopreneur work. Existin
 ## Deployment
 
 - **Live URL:** `https://crud-app.charleskrook.com`
+- **Preview URL:** Generated per PR via Vercel (linked in PR comment)
 - **Last deployed:** -
 - **Commit SHA:** -
-- **Notes:** Deploy pending — feature branch PR at https://github.com/argo861/crud-app/pull/1
+- **Notes:** Pipeline smoke test (OPE-5) must pass before first production deploy. Feature branch PR at https://github.com/ckrook/crud-app/pull/1
 
 ---
 
