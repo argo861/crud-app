@@ -10,7 +10,7 @@
 - **Subdomain:** `crud-app.charleskrook.com`
 - **Repo:** `https://github.com/ckrook/crud-app`
 - **Created:** 2026-03-29
-- **Status:** 🟡 Building
+- **Status:** 🟡 Building (feature implemented, pending deploy)
 
 ---
 
@@ -109,11 +109,12 @@ Charles needs a fast, no-bloat contact manager for his solopreneur work. Existin
 ### Feature 1: Contact CRUD
 
 - **Slug:** contact-crm
-- **Status:** 📋 Planned
+- **Status:** ✅ Implemented
 - **Spec:** `features/contact-crm/README.md`
-- **Implemented:** ❌
+- **Implemented:** ✅ (commit `90149d4` on `feature/contact-crm`)
 - **Tested:** ❌
 - **Deployed:** ❌
+- **PR:** https://github.com/argo861/crud-app/pull/1
 
 ---
 
@@ -134,7 +135,7 @@ Charles needs a fast, no-bloat contact manager for his solopreneur work. Existin
 - **Live URL:** `https://crud-app.charleskrook.com`
 - **Last deployed:** -
 - **Commit SHA:** -
-- **Notes:**
+- **Notes:** Deploy pending — feature branch PR at https://github.com/argo861/crud-app/pull/1
 
 ---
 
