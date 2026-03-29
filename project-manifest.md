@@ -109,11 +109,19 @@ Charles needs a fast, no-bloat contact manager for his solopreneur work. Existin
 ### Feature 1: Contact CRUD
 
 - **Slug:** contact-crm
-- **Status:** 📋 Planned
+- **Status:** ✅ Implemented
 - **Spec:** `features/contact-crm/README.md`
-- **Implemented:** ❌
+- **Implemented:** ✅ (commit `90149d4` on `feature/contact-crm`)
 - **Tested:** ❌
 - **Deployed:** ❌
+- **PR:** https://github.com/ckrook/crud-app/pull/1
+
+### Feature 2: Pipeline Smoke Test
+
+- **Linear issue:** OPE-5
+- **Status:** 📋 Planned
+- **Description:** Verify the CI/CD pipeline end-to-end — build, test, and preview deploy succeed on a feature branch push. Used as a baseline sanity check for future changes.
+- **Scope:** GitHub Actions workflow run, Vercel preview deploy URL generation, no app-level tests required at this stage.
 
 ---
 
@@ -132,9 +140,10 @@ Charles needs a fast, no-bloat contact manager for his solopreneur work. Existin
 ## Deployment
 
 - **Live URL:** `https://crud-app.charleskrook.com`
+- **Preview URL:** Generated per PR via Vercel (linked in PR comment)
 - **Last deployed:** -
 - **Commit SHA:** -
-- **Notes:**
+- **Notes:** Pipeline smoke test (OPE-5) must pass before first production deploy. Feature branch PR at https://github.com/ckrook/crud-app/pull/1
 
 ---
 
